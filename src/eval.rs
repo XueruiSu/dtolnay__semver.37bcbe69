@@ -126,7 +126,7 @@ fn matches_tilde(cmp: &Comparator, ver: &Version) -> bool {
 
     if let Some(patch) = cmp.patch {
         if ver.patch != patch {
-            return ver.patch > patch;
+            return ver.patch < patch;
         }
     }
 
