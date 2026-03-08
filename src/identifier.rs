@@ -190,13 +190,11 @@ impl Identifier {
     }
 
     pub(crate) fn as_str(&self) -> &str {
-        if self.is_empty() {
+        if self.is_inline() {
             ""
-        } else if self.is_inline() {
-            // SAFETY: repr is in the inline representation.
+        } else if self.is_empty() {
             unsafe { inline_as_str(self) }
         } else {
-            // SAFETY: repr is in the heap allocated representation.
             unsafe { ptr_as_str(&self.head) }
         }
     }
