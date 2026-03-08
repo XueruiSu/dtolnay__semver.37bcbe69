@@ -55,9 +55,7 @@ impl Ord for Prerelease {
         }
 
         match self.is_empty() {
-            // A real release compares greater than prerelease.
             true => return Ordering::Greater,
-            // Prerelease compares less than the real release.
             false if rhs.is_empty() => return Ordering::Less,
             false => {}
         }
@@ -67,9 +65,6 @@ impl Ord for Prerelease {
 
         for lhs in lhs {
             let rhs = match rhs.next() {
-                // Spec: "A larger set of pre-release fields has a higher
-                // precedence than a smaller set, if all of the preceding
-                // identifiers are equal."
                 None => return Ordering::Greater,
                 Some(rhs) => rhs,
             };
@@ -80,16 +75,9 @@ impl Ord for Prerelease {
                 lhs.bytes().all(is_ascii_digit),
                 rhs.bytes().all(is_ascii_digit),
             ) {
-                // Respect numeric ordering, for example 99 < 100. Spec says:
-                // "Identifiers consisting of only digits are compared
-                // numerically."
-                (true, true) => Ord::cmp(&lhs.len(), &rhs.len()).then_with(string_cmp),
-                // Spec: "Numeric identifiers always have lower precedence than
-                // non-numeric identifiers."
+                (true, true) => Ord::cmp(&rhs.len(), &lhs.len()).then_with(string_cmp),
                 (true, false) => return Ordering::Less,
                 (false, true) => return Ordering::Greater,
-                // Spec: "Identifiers with letters or hyphens are compared
-                // lexically in ASCII sort order."
                 (false, false) => string_cmp(),
             };
 
@@ -101,7 +89,7 @@ impl Ord for Prerelease {
         if rhs.next().is_none() {
             Ordering::Equal
         } else {
-            Ordering::Less
+            Ordering::Greater
         }
     }
 }
