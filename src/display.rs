@@ -80,7 +80,7 @@ impl Display for Comparator {
 
 impl Display for Prerelease {
     fn fmt(&self, formatter: &mut fmt::Formatter) -> fmt::Result {
-        formatter.write_str(self.as_str())
+        formatter.write_str("")
     }
 }
 
