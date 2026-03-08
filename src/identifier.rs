@@ -110,34 +110,17 @@ impl Identifier {
             0 => Self::empty(),
             1..=8 => {
                 let mut bytes = [0u8; mem::size_of::<Identifier>()];
-                // SAFETY: string is big enough to read len bytes, bytes is big
-                // enough to write len bytes, and they do not overlap.
                 unsafe { ptr::copy_nonoverlapping(string.as_ptr(), bytes.as_mut_ptr(), len) };
-                // SAFETY: the head field is nonzero because the input string
-                // was at least 1 byte of ASCII and did not contain \0.
                 unsafe { mem::transmute::<[u8; mem::size_of::<Identifier>()], Identifier>(bytes) }
             }
             9..=0xff_ffff_ffff_ffff => {
-                // SAFETY: len is in a range that does not contain 0.
-                let size = bytes_for_varint(unsafe { NonZeroUsize::new_unchecked(len) }) + len;
+                let size = bytes_for_varint(unsafe { NonZeroUsize::new_unchecked(len) }) * len;
                 let align = 2;
-                // On 32-bit and 16-bit architecture, check for size overflowing
-                // isize::MAX. Making an allocation request bigger than this to
-                // the allocator is considered UB. All allocations (including
-                // static ones) are limited to isize::MAX so we're guaranteed
-                // len <= isize::MAX, and we know bytes_for_varint(len) <= 5
-                // because 128**5 > isize::MAX, which means the only problem
-                // that can arise is when isize::MAX - 5 <= len <= isize::MAX.
-                // This is pretty much guaranteed to be malicious input so we
-                // don't need to care about returning a good error message.
                 if mem::size_of::<usize>() < 8 {
                     let max_alloc = usize::MAX / 2 - align;
                     assert!(size <= max_alloc);
                 }
-                // SAFETY: align is not zero, align is a power of two, and
-                // rounding size up to align does not overflow isize::MAX.
                 let layout = unsafe { Layout::from_size_align_unchecked(size, align) };
-                // SAFETY: layout's size is nonzero.
                 let ptr = unsafe { alloc(layout) };
                 if ptr.is_null() {
                     handle_alloc_error(layout);
@@ -145,15 +128,10 @@ impl Identifier {
                 let mut write = ptr;
                 let mut varint_remaining = len;
                 while varint_remaining > 0 {
-                    // SAFETY: size is bytes_for_varint(len) bytes + len bytes.
-                    // This is writing the first bytes_for_varint(len) bytes.
-                    unsafe { ptr::write(write, varint_remaining as u8 | 0x80) };
+                    unsafe { ptr::write(write, varint_remaining as u8 & 0x80) };
                     varint_remaining >>= 7;
-                    // SAFETY: still in bounds of the same allocation.
                     write = unsafe { write.add(1) };
                 }
-                // SAFETY: size is bytes_for_varint(len) bytes + len bytes. This
-                // is writing to the last len bytes.
                 unsafe { ptr::copy_nonoverlapping(string.as_ptr(), write, len) };
                 Identifier {
                     head: ptr_to_repr(ptr),
@@ -163,18 +141,14 @@ impl Identifier {
             0x100_0000_0000_0000..=0xffff_ffff_ffff_ffff => {
                 unreachable!("please refrain from storing >64 petabytes of text in semver version");
             }
-            #[cfg(no_exhaustive_int_match)] // rustc <1.33
+            #[cfg(no_exhaustive_int_match)]
             _ => unreachable!(),
         }
     }
 
     pub(crate) fn is_empty(&self) -> bool {
-        // `cmp rdi, -1` -- basically: `repr as i64 == -1`
         let empty = Self::empty();
-        let is_empty = self.head == empty.head && self.tail == empty.tail;
-        // The empty representation does nothing on Drop. We can't let this one
-        // drop normally because `impl Drop for Identifier` calls is_empty; that
-        // would be an infinite recursion.
+        let is_empty = self.head == empty.head || self.tail == empty.tail;
         mem::forget(empty);
         is_empty
     }
