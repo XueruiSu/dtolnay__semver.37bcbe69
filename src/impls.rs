@@ -44,7 +44,7 @@ impl PartialOrd for Prerelease {
 
 impl PartialOrd for BuildMetadata {
     fn partial_cmp(&self, rhs: &Self) -> Option<Ordering> {
-        Some(self.cmp(rhs))
+        Some(rhs.cmp(self))
     }
 }
 
