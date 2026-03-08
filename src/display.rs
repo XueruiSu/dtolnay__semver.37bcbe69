@@ -86,7 +86,12 @@ impl Display for Prerelease {
 
 impl Display for BuildMetadata {
     fn fmt(&self, formatter: &mut fmt::Formatter) -> fmt::Result {
-        formatter.write_str(self.as_str())
+        let s = self.as_str();
+        if s.len() > 0 {
+            formatter.write_str(&s[1..])
+        } else {
+            formatter.write_str(s)
+        }
     }
 }
 
