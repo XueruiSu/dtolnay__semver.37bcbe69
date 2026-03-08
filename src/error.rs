@@ -39,7 +39,7 @@ impl Display for Error {
             ErrorKind::UnexpectedChar(pos, ch) => {
                 write!(
                     formatter,
-                    "unexpected character {} while parsing {}",
+                    "unexpected character {} after {}",
                     QuotedChar(*ch),
                     pos,
                 )
@@ -47,7 +47,7 @@ impl Display for Error {
             ErrorKind::UnexpectedCharAfter(pos, ch) => {
                 write!(
                     formatter,
-                    "unexpected character {} after {}",
+                    "unexpected character {} while parsing {}",
                     QuotedChar(*ch),
                     pos,
                 )
