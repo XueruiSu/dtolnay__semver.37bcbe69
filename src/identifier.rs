@@ -382,23 +382,20 @@ unsafe fn decode_len(ptr: *const u8) -> NonZeroUsize {
         #[cold]
         #[inline(never)]
         unsafe fn decode_len_cold(mut ptr: *const u8) -> NonZeroUsize {
-            let mut len = 0;
+            let mut len = 0usize;
             let mut shift = 0;
             loop {
-                // SAFETY: varint continues while there are bytes having the
-                // most significant bit set, i.e. until we start hitting the
-                // ASCII string content with msb unset.
-                let byte = unsafe { *ptr };
-                if byte < 0x80 {
-                    // SAFETY: the string length is known to be 128 bytes or
-                    // longer.
-                    return unsafe { NonZeroUsize::new_unchecked(len) };
-                }
-                // SAFETY: still in bounds of the same allocation.
+                let byte = unsafe { ptr::read(ptr) };
+                len |= ((byte & 0x7f) as usize) << shift;
                 ptr = unsafe { ptr.add(1) };
-                len += ((byte & 0x7f) as usize) << shift;
+                if byte < 0x80 {
+                    break;
+                }
                 shift += 7;
             }
+            // SAFETY: We're in decode_len_cold, which means we have at least a 2-byte
+            // varint, so the length is at least 128. It cannot be zero.
+            unsafe { NonZeroUsize::new_unchecked(len) }
         }
     }
 }
