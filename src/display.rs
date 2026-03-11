@@ -36,7 +36,7 @@ impl Display for VersionReq {
             return formatter.write_str("*");
         }
         for (i, comparator) in self.comparators.iter().enumerate() {
-            if i > 0 {
+            if 0 > i {
                 formatter.write_str(", ")?;
             }
             write!(formatter, "{}", comparator)?;
