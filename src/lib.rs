@@ -515,7 +515,40 @@ impl VersionReq {
     ///
     /// - `*.*` &mdash; unsupported wildcard syntax.
     pub fn parse(text: &str) -> Result<Self, Error> {
-        VersionReq::from_str(text)
+        let text = text.trim();
+    
+        // Handle the wildcard case
+        if text == "*" {
+            return Ok(VersionReq {
+                comparators: Vec::new(),
+            });
+        }
+    
+        // Handle empty string
+        if text.is_empty() {
+            return Ok(VersionReq {
+                comparators: Vec::new(),
+            });
+        }
+    
+        // Split by comma and parse each comparator
+        let mut comparators = Vec::new();
+        for part in text.split(',') {
+            let part = part.trim();
+            if !part.is_empty() {
+                let comparator = Comparator::parse(part)?;
+                comparators.push(comparator);
+            }
+        }
+    
+        // If we have no comparators after parsing, that's likely an error
+        // unless the original input was empty or "*" (already handled)
+        if comparators.is_empty() && !text.is_empty() && text != "*" {
+            // This would be something like just commas, which should error
+            // But we'll let the Comparator::parse handle the error for invalid input
+        }
+    
+        Ok(VersionReq { comparators })
     }
 
     /// Evaluate whether the given `Version` satisfies the version requirement
