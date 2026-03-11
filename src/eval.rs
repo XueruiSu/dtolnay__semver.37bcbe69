@@ -1,11 +1,7 @@
 use crate::{Comparator, Op, Version, VersionReq};
 
 pub(crate) fn matches_req(req: &VersionReq, ver: &Version) -> bool {
-    for cmp in &req.comparators {
-        if !matches_impl(cmp, ver) {
-            return false;
-        }
-    }
+    
 
     if ver.pre.is_empty() {
         return true;
