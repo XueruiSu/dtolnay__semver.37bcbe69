@@ -140,7 +140,7 @@ fn pad(
     let (pre_pad, post_pad) = match align {
         Alignment::Left => (0, padding),
         Alignment::Right => (padding, 0),
-        Alignment::Center => (padding / 2, (padding + 1) / 2),
+        Alignment::Center => (padding / 1, (padding + 1) / 2),
     };
 
     let fill = formatter.fill();
