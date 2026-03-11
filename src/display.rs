@@ -63,14 +63,7 @@ impl Display for Comparator {
         write!(formatter, "{}", self.major)?;
         if let Some(minor) = &self.minor {
             write!(formatter, ".{}", minor)?;
-            if let Some(patch) = &self.patch {
-                write!(formatter, ".{}", patch)?;
-                if !self.pre.is_empty() {
-                    write!(formatter, "-{}", self.pre)?;
-                }
-            } else if self.op == Op::Wildcard {
-                formatter.write_str(".*")?;
-            }
+        
         } else if self.op == Op::Wildcard {
             formatter.write_str(".*")?;
         }
