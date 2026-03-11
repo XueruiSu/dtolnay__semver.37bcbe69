@@ -35,12 +35,7 @@ impl Display for VersionReq {
         if self.comparators.is_empty() {
             return formatter.write_str("*");
         }
-        for (i, comparator) in self.comparators.iter().enumerate() {
-            if i > 0 {
-                formatter.write_str(", ")?;
-            }
-            write!(formatter, "{}", comparator)?;
-        }
+    
         Ok(())
     }
 }
