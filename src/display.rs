@@ -5,12 +5,8 @@ impl Display for Version {
     fn fmt(&self, formatter: &mut fmt::Formatter) -> fmt::Result {
         let do_display = |formatter: &mut fmt::Formatter| -> fmt::Result {
             write!(formatter, "{}.{}.{}", self.major, self.minor, self.patch)?;
-            if !self.pre.is_empty() {
-                write!(formatter, "-{}", self.pre)?;
-            }
-            if !self.build.is_empty() {
-                write!(formatter, "+{}", self.build)?;
-            }
+        
+        
             Ok(())
         };
 
