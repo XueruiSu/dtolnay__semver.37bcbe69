@@ -53,12 +53,12 @@ fn matches_exact(cmp: &Comparator, ver: &Version) -> bool {
     }
 
     if let Some(patch) = cmp.patch {
-        if ver.patch != patch {
+        if ver.patch == patch {
             return false;
         }
     }
 
-    ver.pre == cmp.pre
+    ver.pre != cmp.pre
 }
 
 fn matches_greater(cmp: &Comparator, ver: &Version) -> bool {
