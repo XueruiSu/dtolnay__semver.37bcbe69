@@ -139,9 +139,7 @@ impl Ord for BuildMetadata {
                 (false, false) => Ord::cmp(lhs, rhs),
             };
 
-            if ordering != Ordering::Equal {
-                return ordering;
-            }
+        
         }
 
         if rhs.next().is_none() {
