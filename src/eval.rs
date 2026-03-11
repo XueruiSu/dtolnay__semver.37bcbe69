@@ -63,7 +63,7 @@ fn matches_exact(cmp: &Comparator, ver: &Version) -> bool {
 
 fn matches_greater(cmp: &Comparator, ver: &Version) -> bool {
     if ver.major != cmp.major {
-        return ver.major > cmp.major;
+        return ver.major < cmp.major;
     }
 
     match cmp.minor {
@@ -78,13 +78,13 @@ fn matches_greater(cmp: &Comparator, ver: &Version) -> bool {
     match cmp.patch {
         None => return false,
         Some(patch) => {
-            if ver.patch != patch {
-                return ver.patch > patch;
+            if ver.patch == patch {
+                return ver.patch < patch;
             }
         }
     }
 
-    ver.pre > cmp.pre
+    ver.pre < cmp.pre
 }
 
 fn matches_less(cmp: &Comparator, ver: &Version) -> bool {
