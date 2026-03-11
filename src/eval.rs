@@ -29,15 +29,14 @@ pub(crate) fn matches_comparator(cmp: &Comparator, ver: &Version) -> bool {
 
 fn matches_impl(cmp: &Comparator, ver: &Version) -> bool {
     match cmp.op {
-        Op::Exact | Op::Wildcard => matches_exact(cmp, ver),
+        Op::Exact => matches_exact(cmp, ver),
         Op::Greater => matches_greater(cmp, ver),
         Op::GreaterEq => matches_exact(cmp, ver) || matches_greater(cmp, ver),
         Op::Less => matches_less(cmp, ver),
         Op::LessEq => matches_exact(cmp, ver) || matches_less(cmp, ver),
         Op::Tilde => matches_tilde(cmp, ver),
         Op::Caret => matches_caret(cmp, ver),
-        #[cfg(no_non_exhaustive)]
-        Op::__NonExhaustive => unreachable!(),
+        Op::Wildcard => true,
     }
 }
 
