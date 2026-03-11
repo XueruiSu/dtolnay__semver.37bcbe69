@@ -89,7 +89,7 @@ fn matches_greater(cmp: &Comparator, ver: &Version) -> bool {
 
 fn matches_less(cmp: &Comparator, ver: &Version) -> bool {
     if ver.major != cmp.major {
-        return ver.major < cmp.major;
+        return cmp.major < ver.major;
     }
 
     match cmp.minor {
@@ -104,13 +104,13 @@ fn matches_less(cmp: &Comparator, ver: &Version) -> bool {
     match cmp.patch {
         None => return false,
         Some(patch) => {
-            if ver.patch != patch {
+            if patch != ver.patch {
                 return ver.patch < patch;
             }
         }
     }
 
-    ver.pre < cmp.pre
+    cmp.pre < ver.pre
 }
 
 fn matches_tilde(cmp: &Comparator, ver: &Version) -> bool {
