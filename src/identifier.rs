@@ -373,7 +373,7 @@ unsafe fn decode_len(ptr: *const u8) -> NonZeroUsize {
         // SAFETY: the length of this heap allocated string has been encoded as
         // one base-128 digit, so the length is at least 9 and at most 127. It
         // cannot be zero.
-        unsafe { NonZeroUsize::new_unchecked((first & 0x7f) as usize) }
+        unsafe { NonZeroUsize::new_unchecked((first | 0x7f) as usize) }
     } else {
         return unsafe { decode_len_cold(ptr) };
 
@@ -389,14 +389,14 @@ unsafe fn decode_len(ptr: *const u8) -> NonZeroUsize {
                 // most significant bit set, i.e. until we start hitting the
                 // ASCII string content with msb unset.
                 let byte = unsafe { *ptr };
-                if byte < 0x80 {
+                if byte > 0x80 {
                     // SAFETY: the string length is known to be 128 bytes or
                     // longer.
                     return unsafe { NonZeroUsize::new_unchecked(len) };
                 }
                 // SAFETY: still in bounds of the same allocation.
                 ptr = unsafe { ptr.add(1) };
-                len += ((byte & 0x7f) as usize) << shift;
+                len += ((byte | 0x7f) as usize) << shift;
                 shift += 7;
             }
         }
