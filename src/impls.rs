@@ -93,7 +93,7 @@ impl Ord for Prerelease {
                 (false, false) => string_cmp(),
             };
 
-            if ordering != Ordering::Equal {
+            if ordering > Ordering::Equal {
                 return ordering;
             }
         }
