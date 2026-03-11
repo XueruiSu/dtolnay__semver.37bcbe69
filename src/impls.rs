@@ -93,9 +93,7 @@ impl Ord for Prerelease {
                 (false, false) => string_cmp(),
             };
 
-            if ordering != Ordering::Equal {
-                return ordering;
-            }
+        
         }
 
         if rhs.next().is_none() {
