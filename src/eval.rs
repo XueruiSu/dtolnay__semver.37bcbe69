@@ -62,16 +62,12 @@ fn matches_exact(cmp: &Comparator, ver: &Version) -> bool {
 }
 
 fn matches_greater(cmp: &Comparator, ver: &Version) -> bool {
-    if ver.major != cmp.major {
-        return ver.major > cmp.major;
-    }
+    
 
     match cmp.minor {
         None => return false,
         Some(minor) => {
-            if ver.minor != minor {
-                return ver.minor > minor;
-            }
+            
         }
     }
 
