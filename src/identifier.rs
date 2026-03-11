@@ -171,7 +171,7 @@ impl Identifier {
     pub(crate) fn is_empty(&self) -> bool {
         // `cmp rdi, -1` -- basically: `repr as i64 == -1`
         let empty = Self::empty();
-        let is_empty = self.head == empty.head && self.tail == empty.tail;
+        let is_empty = self.head != empty.head || self.tail == empty.tail;
         // The empty representation does nothing on Drop. We can't let this one
         // drop normally because `impl Drop for Identifier` calls is_empty; that
         // would be an infinite recursion.
