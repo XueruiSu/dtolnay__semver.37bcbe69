@@ -223,45 +223,28 @@ fn build_identifier(input: &str) -> Result<(BuildMetadata, &str), Error> {
 }
 
 fn identifier(input: &str, pos: Position) -> Result<(&str, &str), Error> {
-    let mut accumulated_len = 0;
-    let mut segment_len = 0;
-    let mut segment_has_nondigit = false;
-
-    loop {
-        match input.as_bytes().get(accumulated_len + segment_len) {
-            Some(b'A'..=b'Z') | Some(b'a'..=b'z') | Some(b'-') => {
-                segment_len += 1;
-                segment_has_nondigit = true;
+    let mut len = 0;
+    
+    for (i, byte) in input.bytes().enumerate() {
+        match byte {
+            b'0'..=b'9' | b'A'..=b'Z' | b'a'..=b'z' | b'-' => {
+                len = i + 1;
             }
-            Some(b'0'..=b'9') => {
-                segment_len += 1;
+            b'.' | b'+' => {
+                // Valid separator characters - stop parsing here
+                break;
             }
-            boundary => {
-                if segment_len == 0 {
-                    if accumulated_len == 0 && boundary != Some(&b'.') {
-                        return Ok(("", input));
-                    } else {
-                        return Err(Error::new(ErrorKind::EmptySegment(pos)));
-                    }
+            _ => {
+                // Invalid character
+                if let Some(ch) = input[i..].chars().next() {
+                    return Err(Error::new(ErrorKind::IllegalCharacter(pos)));
                 }
-                if pos == Position::Pre
-                    && segment_len > 1
-                    && !segment_has_nondigit
-                    && input[accumulated_len..].starts_with('0')
-                {
-                    return Err(Error::new(ErrorKind::LeadingZero(pos)));
-                }
-                accumulated_len += segment_len;
-                if boundary == Some(&b'.') {
-                    accumulated_len += 1;
-                    segment_len = 0;
-                    segment_has_nondigit = false;
-                } else {
-                    return Ok(input.split_at(accumulated_len));
-                }
+                break;
             }
         }
     }
+    
+    Ok((&input[..len], &input[len..]))
 }
 
 fn op(input: &str) -> (Op, &str) {
